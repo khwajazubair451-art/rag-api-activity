@@ -102,7 +102,7 @@ class RAGStore:
 
     @property
     def chat_model(self) -> str:
-        return os.getenv("CHAT_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        return os.getenv("CHAT_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
     @property
     def embed_model(self) -> str:

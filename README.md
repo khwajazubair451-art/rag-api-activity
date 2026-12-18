@@ -4,7 +4,7 @@ A Retrieval-Augmented Generation (RAG) web application that answers questions ab
 
 ## Tech Stack
 - **Backend:** Python 3.11, FastAPI, Pydantic v2, Uvicorn
-- **AI & Search:** Google Gemini API (`gemini-embedding-001` for embeddings, `gemini-2.5-flash` for answer generation), NumPy cosine similarity vector search, `pypdf` for PDF ingestion
+- **AI & Search:** Google Gemini API (`gemini-embedding-001` for embeddings, `gemini-3.5-flash-lite` for answer generation), NumPy cosine similarity vector search, `pypdf` for PDF ingestion
 - **Frontend:** Single-file responsive HTML, CSS, and Vanilla JavaScript
 - **Testing:** `pytest` (10 offline automated tests) & Postman Collection v2.1
 - **Deployment:** Railway (backend API) & Vercel / Netlify (frontend)

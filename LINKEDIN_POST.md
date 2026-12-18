@@ -6,7 +6,7 @@ How it works: Documents are split into overlapping chunks and converted into vec
 
 Tech stack:
 - Backend: Python, FastAPI, Pydantic
-- AI: Gemini API (gemini-embedding-001 + gemini-2.5-flash), NumPy for vector search
+- AI: Gemini API (gemini-embedding-001 + gemini-3.5-flash-lite), NumPy for vector search
 - Frontend: HTML, CSS, JavaScript
 - Testing: pytest (10 tests) and Postman
 - Deployment: Railway (API) and Vercel (frontend)
