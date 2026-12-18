@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Horizon Guide AI — Campus RAG Assistant</title>
+  <style>
+    :root {
+      --bg-light: #f4f6fb;
+      --bg-dark: #0e131f;
+      --surface-light: #ffffff;
+      --surface-dark: #161d2f;
+      --surface-muted-light: #eef2f9;
+      --surface-muted-dark: #1e273d;
+      --text-light: #131926;
+      --text-dark: #eef2fa;
+      --muted-light: #52607a;
+      --muted-dark: #9aa9c4;
+      --border-light: #d7dfec;
+      --border-dark: #2a3652;
+      --brand-light: #2557d6;
+      --brand-dark: #6ea3ff;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #081326;
+      --ok-light: #147d46;
+      --ok-dark: #4ade80;
+      --err-light: #c62828;
+      --err-dark: #ff7b7b;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-muted: var(--surface-muted-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --ok: var(--ok-light);
+      --err: var(--err-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-muted: var(--surface-muted-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --ok: var(--ok-dark);
+        --err: var(--err-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-muted: light-dark(var(--surface-muted-light), var(--surface-muted-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --err: light-dark(var(--err-light), var(--err-dark));
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.connected .status-dot {
+      background: var(--ok);
+    }
+
+    .status-pill.disconnected .status-dot {
+      background: var(--err);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      font: inherit;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    :is(textarea, input):user-invalid {
+      border-color: var(--err);
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--err);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    :is(textarea, input):user-invalid ~ .error-msg {
+      display: block;
+    }
+
+    .controls {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    .chip {
+      font: inherit;
+      font-size: 0.82rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--brand);
+    }
+
+    button.primary {
+      font: inherit;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--brand);
+      color: var(--brand-text);
+      cursor: pointer;
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    button.danger {
+      font: inherit;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--err);
+      cursor: pointer;
+    }
+
+    .answer-box {
+      white-space: pre-wrap;
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .sources-list {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+
+    .source-item {
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.88rem;
+    }
+
+    .source-meta {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .doc-list {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .doc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .feedback {
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .feedback.error {
+      color: var(--err);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="brand">
+        <h1>Horizon Guide AI</h1>
+        <p>Ask questions about Horizon University admissions, scholarships, and academic policies.</p>
+      </div>
+      <div id="status-pill" class="status-pill disconnected" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Checking backend...</span>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="ask-heading">
+      <h2 id="ask-heading">Ask a Question</h2>
+      <form id="ask-form" novalidate>
+        <div class="field">
+          <label for="question">Your question</label>
+          <textarea
+            id="question"
+            name="question"
+            rows="3"
+            required
+            minlength="3"
+            maxlength="1000"
+            data-error="question-error"
+            placeholder="e.g., How long do tuition card refunds take?"
+          ></textarea>
+          <span id="question-error" class="error-msg">Please enter a question with at least 3 characters.</span>
+        </div>
+
+        <div class="chips" aria-label="Sample questions">
+          <button type="button" class="chip" data-q="When is the Fall Semester Priority Deadline?">Fall priority deadline?</button>
+          <button type="button" class="chip" data-q="How long does an approved tuition card refund take?">Tuition refund timeline?</button>
+          <button type="button" class="chip" data-q="What GPA is required for the Dean's Merit Scholarship?">Merit scholarship GPA?</button>
+          <button type="button" class="chip" data-q="What is the minimum attendance requirement?">Attendance policy?</button>
+        </div>
+
+        <div class="controls">
+          <label for="top-k" style="display:inline-flex;align-items:center;gap:0.45rem;">
+            Sources (top_k):
+            <input id="top-k" type="number" min="1" max="10" value="3" style="width:72px;">
+          </label>
+          <button id="ask-btn" type="submit" class="primary">Ask Assistant</button>
+        </div>
+        <div id="ask-feedback" class="feedback" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section id="result-card" class="card" hidden aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Answer</h2>
+      <div id="answer-text" class="answer-box"></div>
+      <h3 style="margin:1rem 0 0.4rem;font-size:0.98rem;">Sources</h3>
+      <div id="sources-list" class="sources-list"></div>
+    </section>
+
+    <section class="card" aria-labelledby="docs-heading">
+      <h2 id="docs-heading">Indexed Knowledge Base</h2>
+      <ul id="doc-list" class="doc-list"></ul>
+      <form id="upload-form" class="upload-row">
+        <label for="file-input" class="visually-hidden">Upload .txt, .md, or .pdf document</label>
+        <input id="file-input" type="file" accept=".txt,.md,.pdf" required>
+        <button type="submit" class="primary">Upload Document</button>
+      </form>
+      <div id="doc-feedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+
+    const statusPill = document.getElementById("status-pill");
+    const statusText = document.getElementById("status-text");
+    const askForm = document.getElementById("ask-form");
+    const questionInput = document.getElementById("question");
+    const topKInput = document.getElementById("top-k");
+    const askBtn = document.getElementById("ask-btn");
+    const askFeedback = document.getElementById("ask-feedback");
+    const resultCard = document.getElementById("result-card");
+    const answerText = document.getElementById("answer-text");
+    const sourcesList = document.getElementById("sources-list");
+    const docList = document.getElementById("doc-list");
+    const uploadForm = document.getElementById("upload-form");
+    const fileInput = document.getElementById("file-input");
+    const docFeedback = document.getElementById("doc-feedback");
+
+    // Accessible validation synchronization (:user-invalid <-> aria-invalid + aria-describedby)
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+      else el.removeAttribute("aria-describedby");
+    };
+
+    const announcer = document.createElement("div");
+    announcer.setAttribute("aria-live", "polite");
+    announcer.classList.add("visually-hidden");
+    document.body.append(announcer);
+    let announceTimer;
+
+    const flagged = new WeakSet();
+    const syncAria = (el, announce = false) => {
+      if (!el.matches?.("input, select, textarea")) return;
+      const invalid = CSS.supports("selector(:user-invalid)") ? el.matches(":user-invalid") : !el.validity.valid;
+      if (invalid) {
+        if (announce && el.dataset.error) {
+          const errEl = document.getElementById(el.dataset.error);
+          if (errEl) {
+            clearTimeout(announceTimer);
+            announceTimer = setTimeout(() => { announcer.textContent = errEl.textContent.trim(); }, 350);
+          }
+        }
+        el.setAttribute("aria-invalid", "true");
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute("aria-invalid") !== "true") {
+        el.setAttribute("aria-invalid", "false");
+        linkError(el, false);
+        flagged.delete(el);
+      }
+    };
+
+    document.querySelectorAll("input, textarea").forEach((el) => {
+      el.setAttribute("aria-invalid", "false");
+    });
+    document.addEventListener("blur", (e) => syncAria(e.target, true), true);
+    document.addEventListener("input", (e) => {
+      if (e.target.hasAttribute("aria-invalid")) syncAria(e.target);
+    });
+
+    async function checkHealth() {
+      try {
+        const res = await fetch(`${API_URL}/health`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        statusPill.classList.remove("disconnected");
+        statusPill.classList.add("connected");
+        statusText.textContent = `Backend connected (${data.chunks} chunks)`;
+        await loadDocuments();
+      } catch (err) {
+        statusPill.classList.remove("connected");
+        statusPill.classList.add("disconnected");
+        statusText.textContent = "Cannot reach the backend";
+      }
+    }
+
+    async function loadDocuments() {
+      try {
+        const res = await fetch(`${API_URL}/documents`);
+        if (!res.ok) return;
+        const data = await res.json();
+        docList.innerHTML = "";
+        if (!data.documents.length) {
+          const li = document.createElement("li");
+          li.className = "doc-row";
+          li.textContent = "No indexed documents yet.";
+          docList.append(li);
+          return;
+        }
+        for (const doc of data.documents) {
+          const li = document.createElement("li");
+          li.className = "doc-row";
+
+          const label = document.createElement("span");
+          label.textContent = `${doc.title} (${doc.chunks} chunk${doc.chunks === 1 ? "" : "s"}, ${doc.source_type})`;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => deleteDocument(doc.title));
+
+          li.append(label, delBtn);
+          docList.append(li);
+        }
+      } catch {
+        // Ignored; health check handles unreachable state
+      }
+    }
+
+    async function deleteDocument(title) {
+      docFeedback.classList.remove("error");
+      docFeedback.textContent = `Deleting ${title}...`;
+      try {
+        const res = await fetch(`${API_URL}/documents/${encodeURIComponent(title)}`, { method: "DELETE" });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.detail || "Delete failed");
+        docFeedback.textContent = body.message;
+        await checkHealth();
+      } catch (err) {
+        docFeedback.classList.add("error");
+        docFeedback.textContent = err.message;
+      }
+    }
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        questionInput.value = btn.dataset.q || "";
+        syncAria(questionInput);
+        questionInput.focus();
+      });
+    });
+
+    askForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!askForm.checkValidity()) {
+        questionInput.setAttribute("aria-invalid", "true");
+        linkError(questionInput, true);
+        questionInput.focus();
+        askFeedback.classList.add("error");
+        askFeedback.textContent = "Please enter at least 3 characters.";
+        return;
+      }
+
+      askBtn.disabled = true;
+      askFeedback.classList.remove("error");
+      askFeedback.textContent = "Searching documents and generating answer...";
+      try {
+        const res = await fetch(`${API_URL}/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: questionInput.value.trim(),
+            top_k: Number(topKInput.value) || 3
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `Error ${res.status}`);
+        }
+        answerText.textContent = data.answer;
+        sourcesList.innerHTML = "";
+        for (const src of data.sources) {
+          const item = document.createElement("div");
+          item.className = "source-item";
+
+          const meta = document.createElement("div");
+          meta.className = "source-meta";
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = `${src.title} (chunk #${src.chunk_index})`;
+          const scoreSpan = document.createElement("span");
+          scoreSpan.textContent = `score: ${src.score}`;
+          meta.append(titleSpan, scoreSpan);
+
+          const snippet = document.createElement("div");
+          snippet.textContent = src.snippet;
+
+          item.append(meta, snippet);
+          sourcesList.append(item);
+        }
+        resultCard.hidden = false;
+        askFeedback.textContent = "";
+      } catch (err) {
+        askFeedback.classList.add("error");
+        askFeedback.textContent = err.message;
+      } finally {
+        askBtn.disabled = false;
+      }
+    });
+
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!fileInput.files.length) return;
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      docFeedback.classList.remove("error");
+      docFeedback.textContent = "Uploading and indexing...";
+      try {
+        const res = await fetch(`${API_URL}/upload`, { method: "POST", body: formData });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.detail || "Upload failed");
+        docFeedback.textContent = `${body.message} (${body.chunks_added} chunk(s) added).`;
+        uploadForm.reset();
+        await checkHealth();
+      } catch (err) {
+        docFeedback.classList.add("error");
+        docFeedback.textContent = err.message;
+      }
+    });
+
+    checkHealth();
+  </script>
+</body>
+</html>
