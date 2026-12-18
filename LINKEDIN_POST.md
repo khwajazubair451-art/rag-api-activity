@@ -13,8 +13,9 @@ Tech stack:
 
 What I learned: How CORS works in real cross-origin deployments—and why Pydantic validation + clean HTTP status codes (201, 400, 404, 422, 502) make debugging APIs in Postman and Swagger UI much faster.
 
-Try it: [YOUR-FRONTEND-URL]
-Code: [YOUR-GITHUB-REPO-URL]
+Try it: https://rag-api-activity-frontend.vercel.app
+API Docs: https://rag-api-activity-production.up.railway.app/docs
+Code: https://github.com/khwajazubair451-art/rag-api-activity
 
 Built during the AI Engineering Bootcamp at @atomcamp.
 
